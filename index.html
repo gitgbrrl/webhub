@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebHub — Meus Projetos</title>
+    <meta name="description" content="Hub central para acessar todos os meus projetos e sites." />
+  <link rel="icon" type="image/png" href="img/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ─── Reset & Base ─────────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --accent: #7c3aed;
+            --accent2: #a855f7;
+            --glow: rgba(124, 58, 237, 0.55);
+            --bg: #06040f;
+            --surface: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e2d9f3;
+            --muted: rgba(226, 217, 243, 0.45);
+            --card-w: 340px;
+            --card-h: 420px;
+            --gap: 40px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            user-select: none;
+        }
+
+        /* ─── Background aurora ────────────────────────────────────────── */
+        .aurora {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .aurora::before,
+        .aurora::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+
+        .aurora::before {
+            width: 700px;
+            height: 700px;
+            top: -200px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.28) 0%, transparent 70%);
+        }
+
+        .aurora::after {
+            width: 600px;
+            height: 600px;
+            bottom: -200px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, transparent 70%);
+            animation-delay: -7s;
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(60px, 40px) scale(1.1);
+            }
+        }
+
+        /* ─── Stars ────────────────────────────────────────────────────── */
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.6) 0%, transparent 100%),
+                radial-gradient(1px 1px at 60% 10%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+                radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.5) 0%, transparent 100%),
+                radial-gradient(1px 1px at 10% 80%, rgba(255, 255, 255, 0.35) 0%, transparent 100%),
+                radial-gradient(1px 1px at 45% 55%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 70% 40%, rgba(255, 255, 255, 0.45) 0%, transparent 100%),
+                radial-gradient(1px 1px at 35% 90%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+                radial-gradient(1px 1px at 90% 20%, rgba(255, 255, 255, 0.4) 0%, transparent 100%);
+        }
+
+        /* ─── Layout ───────────────────────────────────────────────────── */
+        .page {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            gap: 32px;
+            overflow: hidden;
+        }
+
+        /* ─── Header ───────────────────────────────────────────────────── */
+        .header {
+            text-align: center;
+            animation: fadeDown 0.8s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .header .eyebrow {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            margin-bottom: 8px;
+            opacity: 0.85;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #fff 30%, var(--accent2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: var(--muted);
+            font-weight: 300;
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── Carousel wrapper ─────────────────────────────────────────── */
+        .carousel-wrap {
+            position: relative;
+            width: 100vw;
+            height: calc(var(--card-h) + 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeUp 0.9s 0.15s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── Carousel track ───────────────────────────────────────────── */
+        .carousel-track {
+            position: relative;
+            width: var(--card-w);
+            height: var(--card-h);
+            transform-style: preserve-3d;
+            perspective: 1400px;
+        }
+
+        /* ─── Cards ────────────────────────────────────────────────────── */
+        .card {
+            position: absolute;
+            inset: 0;
+            width: var(--card-w);
+            height: var(--card-h);
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+            transition:
+                transform 0.65s cubic-bezier(.22, 1, .36, 1),
+                opacity 0.65s cubic-bezier(.22, 1, .36, 1),
+                box-shadow 0.4s ease;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+        }
+
+        /* Card glass bg */
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: border-color 0.4s;
+        }
+
+        .card.active .card-inner {
+            border-color: rgba(168, 85, 247, 0.45);
+        }
+
+        /* Thumbnail */
+        .card-thumb {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease, opacity 0.4s;
+        }
+
+        .card-thumb img.hidden {
+            display: none;
+        }
+
+        .card-thumb .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .card-thumb .placeholder .icon {
+            font-size: 3.5rem;
+            line-height: 1;
+            opacity: 0.25;
+        }
+
+        .card-thumb .placeholder span {
+            font-size: 0.8rem;
+            color: var(--muted);
+            letter-spacing: 0.05em;
+        }
+
+        /* Shine overlay on active */
+        .card.active .card-thumb img {
+            transform: scale(1.04);
+        }
+
+        .card-shine {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Bottom info */
+        .card-info {
+            padding: 18px 20px 20px;
+            border-top: 1px solid var(--border);
+            background: rgba(6, 4, 15, 0.55);
+            backdrop-filter: blur(8px);
+        }
+
+        .card-info .site-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+
+        .card-info .site-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .card-info .site-desc {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .card-info .visit-btn {
+            margin-top: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 20px var(--glow);
+        }
+
+        .card-info .visit-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.04);
+            box-shadow: 0 6px 28px var(--glow);
+        }
+
+        .card-info .visit-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        /* Active glow ring */
+        .card.active {
+            box-shadow:
+                0 0 0 1.5px rgba(168, 85, 247, 0.5),
+                0 20px 60px rgba(124, 58, 237, 0.4),
+                0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ─── Navigation arrows ────────────────────────────────────────── */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(124, 58, 237, 0.3);
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.35);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-50%) scale(0.96);
+        }
+
+        .nav-btn.prev {
+            left: calc(50% - var(--card-w)/2 - 80px);
+        }
+
+        .nav-btn.next {
+            right: calc(50% - var(--card-w)/2 - 80px);
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* ─── Dots ─────────────────────────────────────────────────────── */
+        .dots {
+            display: flex;
+            gap: 9px;
+            animation: fadeUp 0.9s 0.3s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s, width 0.35s;
+        }
+
+        .dot.active {
+            background: var(--accent2);
+            width: 28px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+        }
+
+        /* ─── Hint text ────────────────────────────────────────────────── */
+        .hint {
+            font-size: 0.75rem;
+            color: var(--muted);
+            letter-spacing: 0.07em;
+            animation: fadeUp 0.9s 0.4s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        /* ─── Keyboard hint ────────────────────────────────────────────── */
+        .kbd {
+            display: inline-block;
+            padding: 1px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        /* ─── Responsive ───────────────────────────────────────────────── */
+        @media (max-width: 520px) {
+            :root {
+                --card-w: 290px;
+                --card-h: 380px;
+            }
+
+            .nav-btn.prev {
+                left: 8px;
+            }
+
+            .nav-btn.next {
+                right: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="aurora"></div>
+    <div class="stars"></div>
+
+    <div class="page">
+
+        <!-- Header -->
+        <header class="header">
+            <p class="eyebrow">✦ Meu universo digital</p>
+            <h1>WebHub</h1>
+            <p>Todos os meus projetos em um só lugar</p>
+        </header>
+
+        <!-- Carousel -->
+        <div class="carousel-wrap" id="carouselWrap">
+
+            <button class="nav-btn prev" id="btnPrev" aria-label="Anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6" />
+                </svg>
+            </button>
+
+            <div class="carousel-track" id="track">
+                <!-- cards injected by JS -->
+            </div>
+
+            <button class="nav-btn next" id="btnNext" aria-label="Próximo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- Dots -->
+        <div class="dots" id="dots"></div>
+
+        <!-- Hint -->
+        <p class="hint">
+            <span class="kbd">←</span> <span class="kbd">→</span> &nbsp;para navegar &nbsp;·&nbsp; <span
+                class="kbd">Enter</span> para visitar
+        </p>
+
+    </div>
+
+    <script>
+        /* ─── Site data ──────────────────────────────────────────────────── */
+        const SITES = [
+            {
+                name: 'DevLib',
+                url: 'https://thedevlib.vercel.app',
+                label: 'Biblioteca de Ferramentas',
+                desc: 'Uma coleção de projetos feitos para entusiastas da tecnologia.',
+                img: 'img/thedevlib.png',
+                emoji: '🛠️',
+            },
+            {
+                name: 'WebJogos',
+                url: 'https://webjogos.vercel.app',
+                label: 'Jogos no Navegador',
+                desc: 'Jogos leves e divertidos rodando direto no seu navegador, sem instalação.',
+                img: 'img/webjogos.png',
+                emoji: '🎮',
+            },
+            {
+                name: 'KnowPhilo',
+                url: 'https://knowphilo.vercel.app',
+                label: 'Filosofia & Conhecimento',
+                desc: 'Explorando conceitos filosóficos e ideias que moldam o mundo.',
+                img: 'img/knowphilo.png',
+                emoji: '🧠',
+            },
+            {
+                name: 'Rudimentos',
+                url: 'https://rudimentos.vercel.app',
+                label: 'Aprendizado Base',
+                desc: 'Conteúdo fundamental de rudimento para tocar bateria.',
+                img: 'img/rudimentos.png',
+                emoji: '📚',
+            },
+            {
+                name: 'CGalileu',
+                url: 'https://cgalileu.vercel.app',
+                label: 'Ciência & Exploração',
+                desc: 'Site para Colégio Galileu, de conteúdos e avaliações para os alunos.',
+                img: 'img/cgalileu.png',
+                emoji: '🔭',
+            },
+            {
+                name: 'Jogos da Sorte',
+                url: 'https://jogosdasorte.vercel.app',
+                label: 'Sorte & Entretenimento',
+                desc: 'Experiências baseadas em sorte, geração aleatória e diversão casual.',
+                img: 'img/jogosdasorte.png',
+                emoji: '🎲',
+            },
+            {
+                name: 'Ordem DeMolay',
+                url: 'https://ordemdemolay.vercel.app',
+                label: 'Maçonaria Jovem',
+                desc: 'Conteúdo sobre a Ordem DeMolay, Maçonaria e os valores que ela representa.',
+                img: 'img/ordemdemolay.png',
+                emoji: '⚜️',
+            },
+        ];
+
+        /* ─── State ──────────────────────────────────────────────────────── */
+        let current = 0;
+        let animating = false;
+
+        const track = document.getElementById('track');
+        const dotsEl = document.getElementById('dots');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+
+        /* ─── Build cards ────────────────────────────────────────────────── */
+        const cards = SITES.map((site, i) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.index = i;
+
+            card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-thumb">
+          <img
+            src="${site.img}"
+            alt="Screenshot de ${site.name}"
+            loading="lazy"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="placeholder" style="display:none;">
+            <span class="icon">${site.emoji}</span>
+            <span>Imagem em breve</span>
+          </div>
+          <div class="card-shine"></div>
+        </div>
+        <div class="card-info">
+          <p class="site-label">${site.label}</p>
+          <p class="site-name">${site.name}</p>
+          <p class="site-desc">${site.desc}</p>
+          <a class="visit-btn" href="${site.url}" target="_blank" rel="noopener" tabindex="-1">
+            Visitar site
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+      </div>`;
+
+            card.addEventListener('click', (e) => {
+                const idx = parseInt(card.dataset.index);
+                if (idx === current) return; // handled by button
+                idx > current ? goNext() : goPrev();
+            });
+
+            track.appendChild(card);
+            return card;
+        });
+
+        /* ─── Build dots ─────────────────────────────────────────────────── */
+        SITES.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'dot';
+            dot.setAttribute('aria-label', `Ir para ${SITES[i].name}`);
+            dot.addEventListener('click', () => goTo(i));
+            dotsEl.appendChild(dot);
+        });
+
+        /* ─── Positioning math ───────────────────────────────────────────── */
+        const GAP = 260;   // horizontal spacing between cards
+        const SCALE_OFF = 0.72;  // scale for non-active cards
+        const OPAC_OFF = 0.38;  // opacity for far cards
+
+        function getPosition(cardIdx, active) {
+            const diff = cardIdx - active;
+            const absDiff = Math.abs(diff);
+
+            if (absDiff > 2) {
+                return { x: diff * GAP, scale: 0, opacity: 0, z: -300, rotateY: diff * 8 };
+            }
+
+            const scale = absDiff === 0 ? 1 : absDiff === 1 ? SCALE_OFF : SCALE_OFF * 0.78;
+            const opacity = absDiff === 0 ? 1 : absDiff === 1 ? 0.7 : OPAC_OFF;
+            const z = absDiff === 0 ? 0 : absDiff === 1 ? -80 : -160;
+            const rotY = diff * 12;
+
+            return { x: diff * GAP, scale, opacity, z, rotateY: rotY };
+        }
+
+        function applyPositions(activeIdx) {
+            cards.forEach((card, i) => {
+                const p = getPosition(i, activeIdx);
+                card.style.transform = `translateX(${p.x}px) translateZ(${p.z}px) rotateY(${p.rotateY}deg) scale(${p.scale})`;
+                card.style.opacity = p.opacity;
+                card.style.zIndex = 10 - Math.abs(i - activeIdx);
+                card.classList.toggle('active', i === activeIdx);
+
+                // Enable/disable visit button
+                const btn = card.querySelector('.visit-btn');
+                btn.tabIndex = (i === activeIdx) ? 0 : -1;
+            });
+
+            // Dots
+            dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+        }
+
+        /* ─── Navigation ─────────────────────────────────────────────────── */
+        function goTo(idx) {
+            if (animating || idx === current) return;
+            animating = true;
+            current = idx;
+            applyPositions(current);
+            setTimeout(() => { animating = false; }, 700);
+        }
+
+        function goNext() { goTo((current + 1) % SITES.length); }
+        function goPrev() { goTo((current - 1 + SITES.length) % SITES.length); }
+
+        btnNext.addEventListener('click', goNext);
+        btnPrev.addEventListener('click', goPrev);
+
+        /* ─── Keyboard ───────────────────────────────────────────────────── */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') goNext();
+            if (e.key === 'ArrowLeft') goPrev();
+            if (e.key === 'Enter') {
+                const btn = cards[current].querySelector('.visit-btn');
+                btn.click();
+            }
+        });
+
+        /* ─── Touch / Swipe ──────────────────────────────────────────────── */
+        let touchX = null;
+        document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            if (Math.abs(dx) > 45) dx < 0 ? goNext() : goPrev();
+            touchX = null;
+        }, { passive: true });
+
+        /* ─── Init ───────────────────────────────────────────────────────── */
+        // Set initial positions instantly (no transition)
+        cards.forEach(c => c.style.transition = 'none');
+        applyPositions(0);
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                cards.forEach(c => c.style.transition = '');
+            });
+        });
+
+        /* ─── Subtle auto-drift hint (stops after first interaction) ─────── */
+        let hinted = false;
+        let hintTimer = setTimeout(() => {
+            if (!hinted) { goNext(); hinted = true; }
+        }, 4000);
+
+        ['click', 'keydown', 'touchstart'].forEach(ev =>
+            document.addEventListener(ev, () => {
+                hinted = true;
+                clearTimeout(hintTimer);
+            }, { once: true })
+        );
+    </script>
+</body>
+
+</html>
